@@ -11,23 +11,6 @@ class Program
         List<List<int>> results = new();
         List<int> rows = new();
         Solve(rows);
-        void Solve(List<int> rows)
-        {
-            if(rows.Count == n)
-            {
-                results.Add([.. rows]);
-                return;
-            }
-            for (int col = 0; col < n; col++) 
-            { 
-                if (IsSafe(rows.Count, col)) 
-                { 
-                    rows.Add(col); 
-                    Solve(rows); 
-                    rows.RemoveAt(rows.Count - 1); 
-                } 
-            }
-        }
         WriteLine($"Total solutions for {n} queens: {results.Count}");
         int solution = 0;
         while(solution < results.Count)
@@ -35,11 +18,30 @@ class Program
             rows = results[solution];
             WriteLine($"{solution + 1}{(solution == 0 ? "st" : solution == 1 ? "nd" : solution == 2 ? "rd" : "th")} solution");
             DisplayBoard(n);
-            WriteLine("\nPress \u279C to see the next solution... or Press \u2190 to see the previous solution");
+            WriteLine("\nPress \u279C to see the next solution... \nPress \u2190 to see the previous solution... \nPress esc to exit... ");
             var key = ReadKey().Key;
-            while (!(key == ConsoleKey.RightArrow || key == ConsoleKey.LeftArrow)) key = ReadKey().Key;
+            while (!(key == ConsoleKey.RightArrow || key == ConsoleKey.LeftArrow || key == ConsoleKey.Escape)) key = ReadKey().Key;
+            if(key == ConsoleKey.Escape) break;
             solution = key == ConsoleKey.RightArrow ? solution < results.Count - 1 
                                                     ? solution + 1 : solution : solution > 0 ? solution - 1 : 0;
+        }
+
+        void Solve(List<int> rows)
+        {
+            if (rows.Count == n)
+            {
+                results.Add([.. rows]);
+                return;
+            }
+            for (int col = 0; col < n; col++)
+            {
+                if (IsSafe(rows.Count, col))
+                {
+                    rows.Add(col);
+                    Solve(rows);
+                    rows.RemoveAt(rows.Count - 1);
+                }
+            }
         }
 
         bool IsSafe(int row, int col)
